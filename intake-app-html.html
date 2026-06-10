@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DLF Intake">
+<meta name="theme-color" content="#0f172a">
+<title>DLF Intake</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, serif; background: #f1f5f9; margin: 0; padding: calc(env(safe-area-inset-top) + 16px) 12px 40px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .hdr { background: #0f172a; border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; color: #f8fafc; }
+  .hdr h1 { font-size: 20px; letter-spacing: .12em; margin: 0; }
+  .hdr div { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  details { border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 14px; background: #fff; overflow: hidden; }
+  summary { background: #1e293b; color: #f8fafc; padding: 12px 16px; font-size: 13px; font-weight: 700; letter-spacing: .18em; cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; float: right; }
+  details[open] summary::after { content: "−"; }
+  details.blue summary { background: #1e40af; }
+  details.slate summary { background: #334155; }
+  .body { padding: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .full { grid-column: 1 / -1; }
+  label { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #334155; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  input, textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-size: 16px; font-family: Georgia, serif; background: #fff; }
+  textarea { resize: vertical; }
+  .hint { font-size: 12px; color: #475569; margin-top: 4px; }
+  .hint button { font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; margin-left: 8px; font-family: Georgia, serif; }
+  .flag { border-left: 4px solid; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.5; }
+  .red   { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+  .amber { background: #fffbeb; border-color: #d97706; color: #92400e; }
+  .green { background: #f0fdf4; border-color: #16a34a; color: #166534; }
+  .blue  { background: #eff6ff; border-color: #2563eb; color: #1e40af; }
+  .wit { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
+  .wit-h { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 700; font-size: 13px; letter-spacing: .1em; }
+  .wit-h button { font-size: 11px; color: #dc2626; border: none; background: none; cursor: pointer; font-family: Georgia, serif; }
+  .qrow { margin-bottom: 12px; }
+  .btnrow { display: flex; gap: 10px; margin-top: 4px; }
+  #exportBtn { flex: 1; padding: 14px 0; border-radius: 8px; border: none; background: #0f172a; color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .08em; cursor: pointer; font-family: Georgia, serif; }
+  #exportBtn.ok { background: #16a34a; }
+  #newBtn { padding: 14px 20px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 13px; cursor: pointer; font-family: Georgia, serif; }
+  #dlBtn { padding: 14px 20px; border-radius: 8px; border: none; background: #1e40af; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .06em; cursor: pointer; font-family: Georgia, serif; }
+  .addwit { padding: 8px 16px; border-radius: 6px; border: 1px dashed #94a3b8; background: #fff; cursor: pointer; font-size: 13px; font-family: Georgia, serif; }
+  .ref { font-size: 13.5px; line-height: 1.65; color: #1e293b; }
+  .ref b { display: block; margin-bottom: 6px; }
+  .ref p { margin: 0 0 14px; }
+  .ddl { margin-top: 12px; font-size: 14px; line-height: 1.6; }
+  .small { font-size: 12px; color: #64748b; margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>THE DAVIS LAW FIRM, P.C.</h1>
+    <div>Criminal Defense Intake — A.S.S.E.S.S.M.E.N.T &nbsp;│&nbsp; 3379 Peachtree Road, Suite 700, Atlanta, GA 30326 &nbsp;│&nbsp; (404) 233-0120</div>
+  </div>
+
+  <div id="flags"></div>
+
+  <details open>
+    <summary>B A C K G R O U N D &nbsp; I N F O R M A T I O N</summary>
+    <div class="body"><div class="grid" id="bgGrid"></div></div>
+  </details>
+
+  <details open>
+    <summary>F A C T U A L &nbsp; Q U E S T I O N ( S )</summary>
+    <div class="body" id="fqBody"></div>
+  </details>
+
+  <details>
+    <summary>B O N D &nbsp; W I T N E S S E S</summary>
+    <div class="body">
+      <div id="witBody"></div>
+      <button class="addwit" id="addWit">+ Add Bond Witness</button>
+    </div>
+  </details>
+
+  <details class="blue">
+    <summary>9 0 &nbsp; D A Y S — O.C.G.A. § 17-7-50</summary>
+    <div class="body">
+      <label>Date of Confinement</label>
+      <input type="date" id="confine" style="max-width:240px">
+      <div class="ddl" id="ddlOut"></div>
+      <div class="small">Any person arrested and refused bail is entitled, within 90 days of confinement, to have the charge heard by a grand jury; if none considers the charges within that period, the accused shall have bail set upon application to the court.</div>
+    </div>
+  </details>
+
+  <details class="slate">
+    <summary>R E F E R E N C E — BOND LAW</summary>
+    <div class="body ref">
+      <b>Bond Eligibility — Four Requirements (O.C.G.A. § 17-6-1(e)(1))</b>
+      <p>A court shall be authorized to release a person on bail if the court finds the person: (A) poses no significant risk of fleeing or failing to appear; (B) poses no significant threat or danger to the community or property; (C) poses no significant risk of committing any felony pending trial; and (D) poses no significant risk of intimidating witnesses or otherwise obstructing justice.</p>
+      <b>Ayala v. State, 262 Ga. 704 (1993)</b>
+      <p>Defendant bears the initial burden of coming forward with evidence on the four factors; once met, the burden shifts to the State to persuade by a preponderance that the defendant is not entitled to release. Ayala carried his burden with residence in the county for three years, relatives in the county, and a job awaiting him on release — notwithstanding murder, aggravated assault, and firearm charges.</p>
+      <b>Superior Court Only (O.C.G.A. § 17-6-1(a))</b>
+      <p>Treason; murder; rape; aggravated sodomy; armed robbery; home invasion 1st; aircraft/motor-vehicle hijacking 1st; aggravated child molestation; aggravated sexual battery; Schedule I/II manufacture-distribution-sale; § 16-13-31 / § 16-13-31.1 trafficking; kidnapping, arson, aggravated assault, or burglary with qualifying prior; arson of law enforcement vehicle (§ 16-7-60.1); aggravated stalking; § 16-5-46; Title 16 Chapter 15 violations.</p>
+    </div>
+  </details>
+
+  <div class="btnrow">
+    <button id="exportBtn">EXPORT — COPY FORMATTED INTAKE</button>
+    <button id="dlBtn">DOWNLOAD .HTML</button>
+    <button id="newBtn">New Intake</button>
+  </div>
+</div>
+
+<script>
+const SUPERIOR = [
+  { k: ["treason"], l: "Treason" },
+  { k: ["murder"], l: "Murder" },
+  { k: ["rape"], l: "Rape" },
+  { k: ["aggravated sodomy"], l: "Aggravated sodomy" },
+  { k: ["armed robbery"], l: "Armed robbery" },
+  { k: ["home invasion"], l: "Home invasion (1st degree)" },
+  { k: ["hijack"], l: "Hijacking (aircraft / motor vehicle 1st)" },
+  { k: ["aggravated child molestation"], l: "Aggravated child molestation" },
+  { k: ["aggravated sexual battery"], l: "Aggravated sexual battery" },
+  { k: ["schedule i", "schedule ii", "16-13-25", "16-13-26", "distribut", "trafficking", "16-13-31"], l: "Schedule I/II sale-distribution / trafficking (§§ 16-13-25, -26, -31, -31.1)" },
+  { k: ["kidnapping"], l: "Kidnapping (with prior — § 17-6-1(a)(11))" },
+  { k: ["arson"], l: "Arson (with prior — § 17-6-1(a)(11); LE vehicle § 16-7-60.1)" },
+  { k: ["aggravated assault"], l: "Aggravated assault (with prior — § 17-6-1(a)(11))" },
+  { k: ["burglary"], l: "Burglary (with prior — § 17-6-1(a)(11))" },
+  { k: ["aggravated stalking"], l: "Aggravated stalking" },
+  { k: ["16-5-46"], l: "§ 16-5-46 violation" },
+  { k: ["terror", "chapter 15"], l: "Terrorism (Title 16, Ch. 15)" }
+];
+const FELONY = ["aggravated","felony","murder","rape","armed","trafficking","kidnapping","arson","burglary","robbery","molestation","16-5-21","16-5-24"];
+const BG = [
+  ["contact","DATE │ TC/TXT/VM │ DATE/TIME"],
+  ["name","N A M E │ AGE. │ DOB."],
+  ["caller","C/O │ Relationship:"],
+  ["address","Address:"],
+  ["phones","Phones: │ Email:"],
+  ["school","School/Employment:"],
+  ["doa","DOA │ DOI │ DOH:"],
+  ["timeServed","Time Served │ Jail │ Unit."],
+  ["bond","Bond Status. │ Action Needed."],
+  ["codef","Codefendant │ Bond"],
+  ["location","Location:"],
+  ["court","Court: │ Next Ct. Date."],
+  ["caseNo","Warrant No. / Case No.:"],
+  ["fee","Retainer │ Total Fee │ Installments"],
+  ["charges","Charge(s):"]
+];
+const FQ = ["Tell me what happened?","When did it happen?","Where did it happen?","What county?","When was D arrested?","Did D make statement to the police?","Was D stopped? Searched?","Did police search house? Warrant?","Were any firearms located? Where?","Did anyone else get arrested?","Was there any Gang Activity?"];
+const WF = ["Name:","Phone:","Occupation:","How long have you known him?","How do you know him?","What can you tell me about him?"];
+const ROMAN = ["I","II","III","IV","V","VI"];
+
+const $ = id => document.getElementById(id);
+const todayStr = () => new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+const fmt = d => d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+
+// ---- build Background grid
+const bgGrid = $("bgGrid");
+BG.forEach(([id,label])=>{
+  const div = document.createElement("div");
+  if (id==="charges") div.className="full";
+  div.innerHTML = `<label>${label}</label><textarea id="bg-${id}" rows="${id==="charges"?2:1}" ${id==="doa"?'placeholder="e.g., September 14, 2022"':''} ${id==="charges"?'placeholder="e.g., Aggravated Assault (O.C.G.A. § 16-5-21)"':''}></textarea>` + (id==="doa"?'<div class="hint" id="tsHint"></div>':'');
+  bgGrid.appendChild(div);
+});
+$("bg-contact").value = todayStr();
+
+// ---- factual questions
+FQ.forEach((q,i)=>{
+  const d = document.createElement("div");
+  d.className="qrow";
+  d.innerHTML = `<label>${q}</label><textarea id="fq-${i}" rows="${i===0?3:1}"></textarea>`;
+  $("fqBody").appendChild(d);
+});
+
+// ---- witnesses
+let witCount = 0;
+function addWitness(){
+  if (document.querySelectorAll(".wit").length >= 6) return;
+  const n = witCount++;
+  const d = document.createElement("div");
+  d.className="wit";
+  d.dataset.n = n;
+  d.innerHTML = `<div class="wit-h"><span class="wit-title"></span><button type="button">Remove</button></div>
+    <div class="grid">` + WF.map((f,j)=>`<div class="${j>=3?'full':''}"><label>${f}</label><input data-w="${n}" data-f="${j}"></div>`).join("") + `</div>`;
+  d.querySelector("button").onclick = ()=>{ if(document.querySelectorAll(".wit").length>1){ d.remove(); renumber(); } };
+  $("witBody").appendChild(d);
+  renumber();
+}
+function renumber(){
+  document.querySelectorAll(".wit").forEach((w,i)=>{
+    w.querySelector(".wit-title").textContent = `${ROMAN[i]}. BOND WITNESS NO:. ${ROMAN[i]}`;
+  });
+}
+for(let i=0;i<4;i++) addWitness();
+$("addWit").onclick = addWitness;
+
+// ---- date parsing & calcs
+function parseDate(s){
+  if(!s) return null;
+  const t = Date.parse(s);
+  if(!isNaN(t) && (/\d{1,2}[\/\-\s]/.test(s) || /,\s*\d{4}/.test(s) || /\d{4}-\d{2}-\d{2}/.test(s))){
+    const d = new Date(t);
+    if(d.getFullYear()>1990 && d.getFullYear()<2100) return d;
+  }
+  return null;
+}
+function span(from,to){
+  let m = (to.getFullYear()-from.getFullYear())*12 + (to.getMonth()-from.getMonth());
+  let days = to.getDate()-from.getDate();
+  if(days<0){ m--; days += new Date(to.getFullYear(),to.getMonth(),0).getDate(); }
+  const y = Math.floor(m/12), mo = m%12, p=[];
+  if(y) p.push(y+" year"+(y>1?"s":""));
+  if(mo) p.push(mo+" month"+(mo>1?"s":""));
+  if(days) p.push(days+" day"+(days>1?"s":""));
+  return p.length?p.join(", "):"0 days";
+}
+
+let flags = [];
+function recompute(){
+  flags = [];
+  const now = new Date();
+  const charge = $("bg-charges").value.toLowerCase();
+  const hits = SUPERIOR.filter(o=>o.k.some(kw=>charge.includes(kw))).map(o=>o.l);
+  const felony = FELONY.some(h=>charge.includes(h));
+  const doa = parseDate($("bg-doa").value);
+  const ts = doa ? span(doa, now) : null;
+
+  // time served hint
+  const hint = $("tsHint");
+  if(ts){
+    hint.innerHTML = `Time served to date: <b>${ts}</b> <button type="button" id="tsIns">Insert</button>`;
+    hint.querySelector("#tsIns").onclick = ()=>{ $("bg-timeServed").value = ts; };
+  } else hint.innerHTML = "";
+
+  if(hits.length) flags.push(["red",`SUPERIOR COURT ONLY — bond may be set only by a superior court judge (O.C.G.A. § 17-6-1(a)). Matched: ${hits.join("; ")}.`]);
+
+  const monthsBack = doa ? (now-doa)/(1000*60*60*24*30.44) : 0;
+  if(doa && monthsBack>12 && charge.trim() && !felony)
+    flags.push(["red",`CUSTODY ANOMALY — DOA is ${ts} ago but the charge reads as a misdemeanor (12-month max). Suspect a felony charge, hold/detainer, probation/parole matter, or unrelated custody. Run down at the jail interview.`]);
+
+  const yr = !doa && /(20\d\d)/.exec($("bg-doa").value);
+  if(yr && now.getFullYear()-parseInt(yr[1])>=2 && charge.trim() && !felony)
+    flags.push(["red",`CUSTODY ANOMALY — arrest year ${yr[1]} with a misdemeanor-reading charge suggests internally inconsistent custody. Confirm exact DOA and charging instrument at the jail interview.`]);
+
+  if(charge.trim() && !hits.length && !felony)
+    flags.push(["green","Misdemeanor reading — bailable as of right; bail shall not be refused (O.C.G.A. § 17-6-1(b)(1))."]);
+
+  // 90-day
+  const c = parseDate($("confine").value);
+  const out = $("ddlOut");
+  if(c){
+    const dl = new Date(c); dl.setDate(dl.getDate()+90);
+    const left = Math.ceil((dl-now)/(1000*60*60*24));
+    const col = left>14?"#166534":left>0?"#92400e":"#991b1b";
+    out.innerHTML = `Ninety-day deadline: <b>${fmt(dl)}</b><br><span style="color:${col};font-weight:700">${left>0?left+" days remaining":"Expired "+Math.abs(left)+" days ago — accused entitled to bail upon application"}</span>`;
+    if(left>0) flags.push([left<=14?"amber":"blue",`90-DAY GRAND JURY DEADLINE (O.C.G.A. § 17-7-50): ${fmt(dl)} — ${left} day${left!==1?"s":""} remaining. If no grand jury considers the charges by then, the accused is entitled to bail upon application.`]);
+    else flags.push(["red",`90-DAY PERIOD EXPIRED ${Math.abs(left)} day${Math.abs(left)!==1?"s":""} ago (deadline ${fmt(dl)}). If no grand jury has considered the charges, the accused is ENTITLED to have bail set upon application (O.C.G.A. § 17-7-50). File immediately.`]);
+  } else out.innerHTML = "";
+
+  $("flags").innerHTML = flags.map(([lvl,t])=>`<div class="flag ${lvl}">${t}</div>`).join("");
+}
+document.body.addEventListener("input", recompute);
+recompute();
+
+// ---- export
+function exportText(){
+  const L = [];
+  L.push("B A C K G R O U N D   I N F O R M A T I O N","");
+  BG.forEach(([id,label])=>L.push(label+"\t"+($("bg-"+id).value||"")));
+  L.push("","F A C T U A L   Q U E S T I O N ( S )","");
+  FQ.forEach((q,i)=>L.push(q+"\t"+($("fq-"+i).value||"")));
+  L.push("");
+  document.querySelectorAll(".wit").forEach((w,i)=>{
+    const vals = [...w.querySelectorAll("input")].map(x=>x.value);
+    if(vals.some(v=>v.trim())){
+      L.push(`${ROMAN[i]}. B O N D   W I T N E S S   NO:. ${ROMAN[i]}`,"");
+      WF.forEach((f,j)=>L.push(f+"\t"+(vals[j]||"")));
+      L.push("");
+    }
+  });
+  const c = parseDate($("confine").value);
+  if(c){
+    const dl = new Date(c); dl.setDate(dl.getDate()+90);
+    L.push("9 0   D A Y S - (O.C.G.A. 17-7-50)","");
+    L.push("Date of confinement: "+fmt(c));
+    L.push("Ninety-day deadline: "+fmt(dl),"");
+  }
+  if(flags.length){
+    L.push("I N T A K E   F L A G S","");
+    flags.forEach((f,i)=>L.push((i+1)+". "+f[1]));
+  }
+  return L.join("\n");
+}
+$("exportBtn").onclick = async ()=>{
+  const txt = exportText();
+  try { await navigator.clipboard.writeText(txt); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+  }
+  const b = $("exportBtn");
+  b.textContent = "✓ COPIED TO CLIPBOARD"; b.classList.add("ok");
+  setTimeout(()=>{ b.textContent="EXPORT — COPY FORMATTED INTAKE"; b.classList.remove("ok"); }, 2000);
+};
+// ---- download completed intake as HTML document
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"); }
+function intakeHTML(){
+  const row = (l,v)=>`<tr><td class="l"><b>${esc(l)}</b></td><td>${esc(v)}</td></tr>`;
+  let h = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Intake — ${esc($("bg-name").value)||"New Matter"}</title>
+<style>
+ body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;max-width:8.5in;margin:0 auto;padding:1in .75in;color:#000}
+ h2{text-align:center;letter-spacing:.3em;font-size:13pt;margin:28px 0 14px}
+ table{width:100%;border-collapse:collapse;margin-bottom:8px}
+ td{border:1px solid #000;padding:6px 10px;vertical-align:top}
+ td.l{width:38%}
+ .flags li{margin-bottom:8px}
+ @media print{body{padding:0}}
+</style></head><body>`;
+  h += `<h2>B A C K G R O U N D &nbsp; I N F O R M A T I O N</h2><table>`;
+  BG.forEach(([id,label])=>{ h += row(label, $("bg-"+id).value); });
+  h += `</table><h2>F A C T U A L &nbsp; Q U E S T I O N ( S )</h2><table>`;
+  FQ.forEach((q,i)=>{ h += row(q, $("fq-"+i).value); });
+  h += `</table>`;
+  document.querySelectorAll(".wit").forEach((w,i)=>{
+    const vals = [...w.querySelectorAll("input")].map(x=>x.value);
+    if(vals.some(v=>v.trim())){
+      h += `<h2>${ROMAN[i]}. B O N D &nbsp; W I T N E S S &nbsp; NO:. ${ROMAN[i]}</h2><table>`;
+      WF.forEach((f,j)=>{ h += row(f, vals[j]); });
+      h += `</table>`;
+    }
+  });
+  const c = parseDate($("confine").value);
+  if(c){
+    const dl = new Date(c); dl.setDate(dl.getDate()+90);
+    h += `<h2>9 0 &nbsp; D A Y S — O.C.G.A. § 17-7-50</h2><table>` + row("Date of confinement:", fmt(c)) + row("Ninety-day deadline:", fmt(dl)) + `</table>`;
+  }
+  if(flags.length){
+    h += `<h2>I N T A K E &nbsp; F L A G S</h2><ol class="flags">` + flags.map(f=>`<li>${esc(f[1])}</li>`).join("") + `</ol>`;
+  }
+  h += `</body></html>`;
+  return h;
+}
+$("dlBtn").onclick = ()=>{
+  const name = ($("bg-name").value.trim().split(/[│|]/)[0].trim() || "intake").replace(/[^a-z0-9]+/gi,"_");
+  const blob = new Blob([intakeHTML()], {type:"text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name + "_intake.html";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+$("newBtn").onclick = ()=>{
+  if(!confirm("Clear all fields and start a new intake?")) return;
+  document.querySelectorAll("input, textarea").forEach(el=>{ if(el.id!=="confine") el.value=""; });
+  $("confine").value = "";
+  $("bg-contact").value = todayStr();
+  $("witBody").innerHTML = ""; witCount = 0;
+  for(let i=0;i<4;i++) addWitness();
+  recompute();
+};
+</script>
+</body>
+</html>
